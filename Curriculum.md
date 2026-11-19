@@ -11,3 +11,5 @@
 | 6. Quantum annealing | Ising models and QUBO, the adiabatic theorem, the anneal as a circuit, embedding and what annealers can really do | 5 |
 
 That is 53 lessons and about 25 hours. Each track from 1 on ends with a project and a short review quiz.
+
+Every lesson cites Nielsen & Chuang or the IBM Quantum Learning courses, down to the section and page. The sources come from the checked [reading list](https://github.com/orlandomotapires/quantum_learning_plataform/blob/main/docs/verified-references.md).
