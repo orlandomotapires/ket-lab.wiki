@@ -17,10 +17,15 @@ So far the platform has only been tested on Linux.
 
 ## With Docker
 
-There is also a Docker setup that needs neither Python nor Node:
+Docker needs neither Python nor Node. The image is published with every release:
 
 ```bash
-docker compose -f deploy/local.yml up --build
+docker pull ghcr.io/orlandomotapires/quantum-learning-platform:latest
+docker run -p 127.0.0.1:8080:8080 -v qlp-progress:/data ghcr.io/orlandomotapires/quantum-learning-platform:latest
 ```
 
-Then open <http://localhost:8080>. It has not been tried on a real machine yet, so expect rough edges. [deploy/README.md](https://github.com/orlandomotapires/quantum_learning_plataform/blob/main/deploy/README.md) covers the optional Docker server.
+Then open <http://localhost:8080>. Progress is kept in the `qlp-progress` volume, and the port is reachable only from your machine. To run a specific release, use its tag instead of `latest`, for example `:v0.2.0`.
+
+`docker run` uses a local image when one exists and does not check for a newer one, so pull first (or add `--pull always`). This matters if you once built the image yourself, because a local build has the same name.
+
+From a clone of the repository, `docker compose -f deploy/local.yml up` runs the published image with the same settings, and `up --build` builds it from your local code instead. [deploy/README.md](https://github.com/orlandomotapires/quantum_learning_plataform/blob/main/deploy/README.md) covers the optional Docker server.
