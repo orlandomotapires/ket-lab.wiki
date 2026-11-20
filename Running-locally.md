@@ -2,6 +2,13 @@
 
 The quickest way needs no install: [Ket Lab in the browser](https://orlandomotapires.github.io/ket-lab/) runs the engine inside the page through Pyodide, and progress stays in the browser.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/orlandomotapires/ket-lab/images/startup-dark.gif">
+  <img src="https://raw.githubusercontent.com/wiki/orlandomotapires/ket-lab/images/startup-light.gif" alt="The site on a first visit: a bar at the top goes through the five start-up steps, from Python to Qiskit and PennyLane, and then the tracks appear.">
+</picture>
+
+<sub>A first visit, recorded in real time. The page downloads about 33 MB (Python, Qiskit and PennyLane) and was ready after about 8 seconds on a fast connection.</sub>
+
 ## On your machine
 
 You need Python 3.11 or newer and Node 22 or newer (nvm or fnm make Node 22 easy to install).
@@ -12,6 +19,11 @@ npm run dev     # then open http://localhost:5173
 ```
 
 Progress is saved in `~/.local/share/ket-lab` on Linux. The engine also keeps a dated copy of it every day, and the Backup button on the tracks page exports everything, notes included, to one file.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/orlandomotapires/ket-lab/images/backup-dark.png">
+  <img src="https://raw.githubusercontent.com/wiki/orlandomotapires/ket-lab/images/backup-light.png" width="500" alt="The Backup dialog, with Export progress and Import progress.">
+</picture>
 
 So far the platform has only been tested on Linux.
 

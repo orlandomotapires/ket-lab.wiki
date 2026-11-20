@@ -12,4 +12,11 @@
 
 That is 53 lessons and about 25 hours. Each track from 1 on ends with a project and a short review quiz.
 
+The review is a set of multiple-choice questions on the whole track. Every answer gets its explanation right away. At the end, the questions you missed link to the lessons that cover them, and the tracks page keeps your best score.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/orlandomotapires/ket-lab/images/review-dark.png">
+  <img src="https://raw.githubusercontent.com/wiki/orlandomotapires/ket-lab/images/review-light.png" width="500" alt="A Track 1 review question answered wrongly: the chosen option is marked, the correct one is shown, and an explanation follows.">
+</picture>
+
 Every lesson cites Nielsen & Chuang or the IBM Quantum Learning courses, down to the section and page. The sources come from the checked [reading list](https://github.com/orlandomotapires/ket-lab/blob/main/docs/verified-references.md).
