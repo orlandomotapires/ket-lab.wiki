@@ -1,0 +1,104 @@
+# CI and releases
+
+Four workflows in `.github/workflows/` do everything that happens on GitHub: they test every pull request, deploy the site, publish the Docker image and create releases. Dependabot proposes dependency updates. How the code itself is organized is on [[Architecture]].
+
+```mermaid
+flowchart LR
+  PR["Pull request"] --> CI["ci.yml<br/>all the checks"]
+  MAIN["Push to main"] --> CI
+  MAIN --> PAGES["pages.yml"]
+  PAGES --> SITE["GitHub Pages<br/>orlandomotapires.github.io/ket-lab"]
+  TAG["Tag v*"] --> REL["release.yml"]
+  TAG --> IMG["image.yml"]
+  REL --> GHREL["GitHub Release<br/>notes from CHANGELOG.md"]
+  IMG --> GHCR["ghcr.io/orlandomotapires/ket-lab<br/>amd64 + arm64"]
+  BOT["Dependabot<br/>weekly / monthly"] --> PR
+```
+
+Changes that touch only documentation skip `ci.yml` and `pages.yml`: `README.md`, `CHANGELOG.md`, `LICENSE`, `docs/**`, `.claude/**` and `.github/assets/**`. A new push to a pull request cancels the CI run still going on the older commit.
+
+## `ci.yml`: the checks on every pull request
+
+```mermaid
+flowchart LR
+  PR(["Pull request<br/>or push to main"])
+  PR --> ENG["Engine<br/>Linux, Windows, macOS"]
+  PR --> APP["Interface"]
+  PR --> E2E["End to end<br/>(Playwright)"]
+  PR --> DOCK["Docker images build<br/>amd64, arm64"]
+  PR --> WB["Engine in Pyodide<br/>(build)"]
+  WB --> WS["Engine in Pyodide<br/>(test suite)"]
+  WB --> WBR["Engine in Pyodide<br/>(browser mode)"]
+```
+
+| Job | Runs on | What it proves |
+| :-- | :-- | :-- |
+| **Engine** | Ubuntu, Windows and macOS | The engine installs with the exact versions of `engine/constraints.txt` and the whole suite passes on all three systems. On Linux it also runs `ruff` (syntax errors, undefined names, unused imports) and `mypy` (types, settings in `engine/pyproject.toml`). The suite includes the content checks: every lesson's solution passes its own validation, every starter fails it, every challenge is harder than its mission, schemas, glossary and reviews |
+| **Interface** | Ubuntu | `tsc` type check, the Vitest unit tests and a production build |
+| **End to end** | Ubuntu 24.04 | Starts a real engine and Vite and drives Chromium through the lessons with Playwright: flows, layout at several widths, shortcuts, notes, charts, glossary, review, accessibility (axe) and engine limits. Then the same against a hosted-mode engine (`--public --workers 2`) |
+| **Docker images build** | `ubuntu-latest` and the native ARM runner `ubuntu-24.04-arm` | Builds `deploy/Dockerfile.local` on both architectures, starts it and waits until it serves the interface. On amd64 it also builds the two hosted-mode images |
+| **Engine in Pyodide (build)** | Ubuntu | Compiles Qiskit for WebAssembly with `build-wasm/build.sh` (cached, see below) and stages the browser engine with `stage.py`. Uploads both as artifacts |
+| **Engine in Pyodide (test suite)** | Ubuntu, after the build | The whole engine test suite inside Pyodide, in Node (`run-engine-tests.mjs`). Seven server-only files are skipped |
+| **Engine in Pyodide (browser mode)** | Ubuntu 24.04, after the build | The protocol and every reference solution through `BrowserEngine`; every solution timed against its time limit (none may use more than half); then the app built for the browser, tested in Chromium, Firefox, WebKit (Safari's engine) and on emulated Pixel 7 and iPhone 14 screens |
+
+The two Playwright jobs are pinned to Ubuntu 24.04 because `playwright install --with-deps` cannot install its fonts on the Ubuntu 26.04 runners yet.
+
+### Caches and artifacts
+
+- The compiled Qiskit wheel is cached under a key made from the hash of `build-wasm/build.sh`, the patches and `build-wasm/package.json`. A normal run restores it in seconds; Qiskit is recompiled (about 5 minutes) only when one of those files changes.
+- `browser-engine` (the staged files) passes from the build job to the two Pyodide jobs and is kept for 7 days. `qiskit-wasm-wheel` is kept for 30 days.
+- When a Playwright job fails, its HTML report is uploaded as an artifact, with traces of the failed tests.
+
+### Running the same checks on your machine
+
+```bash
+npm test                            # engine: mypy + pytest; interface: tsc + vitest
+engine/.venv/bin/ruff check engine  # lint, as in CI
+npm run test:e2e                    # end to end in local mode (needs Google Chrome)
+npm --prefix app run e2e:hosted     # end to end against a hosted-mode engine
+```
+
+The Pyodide jobs need Python 3.14, Rust and Node 22; the commands are in `build-wasm/README.md`.
+
+## `pages.yml`: the site
+
+On every push to `main` (and on demand from the Actions tab) this workflow builds the browser version and deploys it to GitHub Pages. It reuses the cached Qiskit wheel, stages the browser engine, runs `test-browser-engine.mjs` as a last check, then builds the interface with `VITE_ENGINE=browser` and `VITE_BASE=/ket-lab/`. Deploys never cancel each other, so the site always ends on the latest `main`.
+
+The site has no server: everything, the Python engine included, is static files.
+
+## `image.yml`: the Docker image
+
+On every `v*` tag, this workflow builds `deploy/Dockerfile.local` for `linux/amd64` and `linux/arm64` and pushes both under one tag to `ghcr.io/orlandomotapires/ket-lab`, as `vX.Y.Z` and `latest`. Docker picks the right architecture when you pull. The arm64 half is built under emulation (QEMU); the Dockerfile builds the interface on the runner's own platform, since its output is static files, so only the Python stage is emulated. CI has already built and tested arm64 natively on every pull request.
+
+## `release.yml` and how to cut a release
+
+On every `v*` tag, this workflow takes the `## X.Y.Z` section of `CHANGELOG.md` and creates the GitHub Release "Ket Lab vX.Y.Z" with it as notes. It fails if that section is missing or empty.
+
+To release version X.Y.Z:
+
+1. On a branch, rename `## Unreleased` to `## X.Y.Z` in `CHANGELOG.md`.
+2. Set the version in `package.json`, `app/package.json`, `engine/pyproject.toml` and `engine/ket_lab_engine/__init__.py`, then update both lockfiles with `npm install --package-lock-only` (at the root and in `app/`).
+3. Change the version in the README's Docker commands.
+4. Open the pull request, wait for CI, merge.
+5. On `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `release.yml` and `image.yml`.
+6. Once the image is published, update the Docker commands on [[Running locally]].
+
+The site does not wait for a tag: it follows `main`.
+
+## Dependabot
+
+`.github/dependabot.yml` checks three ecosystems and groups each one into a single pull request:
+
+| Ecosystem | How often | Rules |
+| :-- | :-- | :-- |
+| npm, in `app/` | Weekly | Minor and patch updates come grouped. Each major version (React, TypeScript, Vite and the like) comes as its own pull request, since a major usually needs code changes |
+| pip, in `engine/` | Weekly | Qiskit and PennyLane are ignored: the lessons depend on their APIs, so upgrading them is a deliberate change with a lesson review. `autograd`, `autoray` and `qiskit-mitigation` are ignored too, because PennyLane and qiskit-ibm-runtime pin them exactly and they can only move with those |
+| GitHub Actions | Monthly | All actions in one group |
+
+A Dependabot pull request goes through the same CI as any other. Red means something really breaks: read the failing job before merging.
+
+## Other tests worth knowing
+
+- `engine/tests/` has about 300 test functions. Many are parametrized over all 53 lessons, so pytest collects close to a thousand.
+- The content suite is the safety net for lesson writers: run `npm run test:engine` after editing a lesson.
+- `build-wasm/time-lessons.mjs` is the tool to use when a lesson becomes heavier: it shows how close each reference solution comes to its time limit in the browser.

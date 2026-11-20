@@ -73,5 +73,6 @@ There is a free lab with ready examples and OpenQASM export, a glossary of 142 t
 
 - [[Curriculum]]: the seven tracks and what each one covers
 - [[Running locally]]: setup, where progress is saved, Docker
-- [[Architecture]]: how the interface, the engine and the content fit together
+- [[Architecture]]: how the interface, the engine and the content fit together, and what each module is responsible for
+- [[CI and releases]]: the GitHub workflows, how a release is cut, Dependabot
 - [[Development]]: tests and how the lessons are checked
