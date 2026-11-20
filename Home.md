@@ -10,7 +10,7 @@ Each lesson has three parts side by side: the theory on the left, your code in t
 
 The check compares physics, not text, so any circuit that reaches the right state passes. If you are stuck there are hints, and after the hints a commented solution. Many lessons also have an optional, harder challenge.
 
-The lessons follow Nielsen & Chuang and the IBM Quantum Learning courses, and each one says where to read more, down to the section and the page. Every reference points to a page someone checked; the list is in [docs/verified-references.md](https://github.com/orlandomotapires/quantum_learning_plataform/blob/main/docs/verified-references.md).
+The lessons follow Nielsen & Chuang and the IBM Quantum Learning courses, and each one says where to read more, down to the section and the page. Every reference points to a page someone checked; the list is in [docs/verified-references.md](https://github.com/orlandomotapires/ket-lab/blob/main/docs/verified-references.md).
 
 Around the lessons there is a free lab with ready examples and OpenQASM export, a glossary of 142 terms, a notes drawer for each lesson, and a search that covers lessons, notes and terms.
 

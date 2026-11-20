@@ -9,4 +9,4 @@ The engine suite runs every lesson's solution against its own check and makes su
 
 The browser build has its own end-to-end suite, run in Chromium, Firefox, WebKit and two phone profiles: `npm --prefix app run e2e:browser`.
 
-Every lesson reference points to a page someone checked; the list is in [docs/verified-references.md](https://github.com/orlandomotapires/quantum_learning_plataform/blob/main/docs/verified-references.md). Notable changes go in [CHANGELOG.md](https://github.com/orlandomotapires/quantum_learning_plataform/blob/main/CHANGELOG.md).
+Every lesson reference points to a page someone checked; the list is in [docs/verified-references.md](https://github.com/orlandomotapires/ket-lab/blob/main/docs/verified-references.md). Notable changes go in [CHANGELOG.md](https://github.com/orlandomotapires/ket-lab/blob/main/CHANGELOG.md).
