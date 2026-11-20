@@ -1,6 +1,6 @@
 # CI and releases
 
-Four workflows in `.github/workflows/` do everything that happens on GitHub: they test every pull request, deploy the site, publish the Docker image and create releases. Dependabot proposes dependency updates. How the code itself is organized is on [[Architecture]].
+Four workflows in `.github/workflows/` do everything that happens on GitHub: they test every pull request, deploy the site, publish the Docker image and create releases. Dependabot keeps the GitHub Actions up to date. How the code itself is organized is on [[Architecture]].
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
   TAG --> IMG["image.yml"]
   REL --> GHREL["GitHub Release<br/>notes from CHANGELOG.md"]
   IMG --> GHCR["ghcr.io/orlandomotapires/ket-lab<br/>amd64 + arm64"]
-  BOT["Dependabot<br/>weekly / monthly"] --> PR
+  BOT["Dependabot<br/>monthly, Actions only"] --> PR
 ```
 
 Changes that touch only documentation skip `ci.yml` and `pages.yml`: `README.md`, `CHANGELOG.md`, `LICENSE`, `docs/**`, `.claude/**` and `.github/assets/**`. A new push to a pull request cancels the CI run still going on the older commit.
@@ -87,15 +87,9 @@ The site does not wait for a tag: it follows `main`.
 
 ## Dependabot
 
-`.github/dependabot.yml` checks three ecosystems and groups each one into a single pull request:
+`.github/dependabot.yml` updates only the GitHub Actions used by the workflows, once a month, in one pull request. Such a pull request goes through the same CI as any other; the actions in `image.yml` and `release.yml` only run at the next tag, so check that release's workflows.
 
-| Ecosystem | How often | Rules |
-| :-- | :-- | :-- |
-| npm, in `app/` | Weekly | Minor and patch updates come grouped. Each major version (React, TypeScript, Vite and the like) comes as its own pull request, since a major usually needs code changes |
-| pip, in `engine/` | Weekly | Qiskit and PennyLane are ignored: the lessons depend on their APIs, so upgrading them is a deliberate change with a lesson review. `autograd`, `autoray` and `qiskit-mitigation` are ignored too, because PennyLane and qiskit-ibm-runtime pin them exactly and they can only move with those |
-| GitHub Actions | Monthly | All actions in one group |
-
-A Dependabot pull request goes through the same CI as any other. Red means something really breaks: read the failing job before merging.
+npm and pip updates are not automated. The engine pins Qiskit and PennyLane on purpose (the lessons depend on their APIs) and those packages pin others exactly, while the interface's major versions (React, TypeScript, Vite) need a planned migration; automatic pull requests for them almost never passed. Those upgrades are done by hand, on a branch, with the full CI. Dependabot's security alerts are a repository setting and keep working.
 
 ## Other tests worth knowing
 
