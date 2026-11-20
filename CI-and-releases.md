@@ -78,10 +78,9 @@ To release version X.Y.Z:
 
 1. On a branch, rename `## Unreleased` to `## X.Y.Z` in `CHANGELOG.md`.
 2. Set the version in `package.json`, `app/package.json`, `engine/pyproject.toml` and `engine/ket_lab_engine/__init__.py`, then update both lockfiles with `npm install --package-lock-only` (at the root and in `app/`).
-3. Change the version in the README's Docker commands.
-4. Open the pull request, wait for CI, merge.
-5. On `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `release.yml` and `image.yml`.
-6. Once the image is published, update the Docker commands on [[Running locally]].
+3. Open the pull request, wait for CI, merge.
+4. On `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `release.yml` and `image.yml`.
+5. Once the image is published, update the pinned Docker commands on [[Running locally]]. The README's one-command start (`scripts/run-docker.sh`) takes the latest release by itself.
 
 The site does not wait for a tag: it follows `main`.
 

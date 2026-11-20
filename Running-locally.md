@@ -29,7 +29,17 @@ So far the platform has only been tested on Linux.
 
 ## With Docker
 
-Docker needs neither Python nor Node. The image is published with every release, for Intel and AMD machines and, since 0.4.0, for ARM ones (Apple Silicon, ARM Linux); Docker picks the right one:
+Docker needs neither Python nor Node. The image is published with every release, for Intel and AMD machines and, since 0.4.0, for ARM ones (Apple Silicon, ARM Linux); Docker picks the right one.
+
+The short way is one command. It shows the download, starts the latest release in the background, waits until it is ready and gives you the terminal back with the address to open:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/orlandomotapires/ket-lab/main/scripts/run-docker.sh | sh
+```
+
+Put `sudo` before `sh` if your user is not in the docker group, and set `KET_LAB_PORT=9000` before `sh` for another port. Running it again while Ket Lab is up only tells you where it is. The [script](https://github.com/orlandomotapires/ket-lab/blob/main/scripts/run-docker.sh) is about sixty lines, if you would rather read it before running it.
+
+The same thing by hand, in the foreground (Ctrl+C stops it):
 
 ```bash
 docker pull ghcr.io/orlandomotapires/ket-lab:v0.4.0
