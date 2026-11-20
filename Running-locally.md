@@ -29,14 +29,14 @@ So far the platform has only been tested on Linux.
 
 ## With Docker
 
-Docker needs neither Python nor Node. The image is published with every release:
+Docker needs neither Python nor Node. The image is published with every release, for Intel and AMD machines and, since 0.4.0, for ARM ones (Apple Silicon, ARM Linux); Docker picks the right one:
 
 ```bash
-docker pull ghcr.io/orlandomotapires/ket-lab:v0.3.0
-docker run --rm --name ket-lab-v0.3.0 -p 127.0.0.1:8080:8080 -v ket-lab-progress:/data ghcr.io/orlandomotapires/ket-lab:v0.3.0
+docker pull ghcr.io/orlandomotapires/ket-lab:v0.4.0
+docker run --rm --name ket-lab-v0.4.0 -p 127.0.0.1:8080:8080 -v ket-lab-progress:/data ghcr.io/orlandomotapires/ket-lab:v0.4.0
 ```
 
-Then open <http://localhost:8080>. Progress is kept in the `ket-lab-progress` volume, and the port is reachable only from your machine. The container is named after the release, `ket-lab-v0.3.0`, so `docker ps` shows which version is running. `--rm` removes the container when it stops; your progress stays in the volume, and the same command starts it again. Before 0.3.0 the volume was called `qlp-progress`; to keep that progress, use `-v qlp-progress:/data` instead. For a newer release, change the version in both places, or use `latest` for the image.
+Then open <http://localhost:8080>. Progress is kept in the `ket-lab-progress` volume, and the port is reachable only from your machine. The container is named after the release, `ket-lab-v0.4.0`, so `docker ps` shows which version is running. `--rm` removes the container when it stops; your progress stays in the volume, and the same command starts it again. Before 0.3.0 the volume was called `qlp-progress`; to keep that progress, use `-v qlp-progress:/data` instead. For a newer release, change the version in both places, or use `latest` for the image.
 
 `docker run` uses a local image when one exists and does not check for a newer one, so pull first (or add `--pull always`). This matters if you once built the image yourself, because a local build has the same name.
 
