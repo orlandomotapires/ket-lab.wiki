@@ -1,32 +1,34 @@
 # CI and releases
 
-Four workflows in `.github/workflows/` do everything that happens on GitHub: they test every pull request, deploy the site, publish the Docker image and create releases. Dependabot keeps the GitHub Actions up to date. How the code itself is organized is on [[Architecture]].
+Four workflows in `.github/workflows/` do everything that happens on GitHub: they test what lands on `main`, deploy the site, publish the Docker image and create releases. Dependabot keeps the GitHub Actions up to date. How the code itself is organized is on [[Architecture]].
 
 ```mermaid
 flowchart LR
-  PR["Pull request"] --> CI["ci.yml<br/>all the checks"]
-  MAIN["Push to main"] --> CI
+  MAIN["Push or merge to main"] --> CI["ci.yml<br/>all the checks"]
+  HAND["Run workflow<br/>(by hand, any branch)"] --> CI
   MAIN --> PAGES["pages.yml"]
   PAGES --> SITE["GitHub Pages<br/>orlandomotapires.github.io/ket-lab"]
   TAG["Tag v*"] --> REL["release.yml"]
   TAG --> IMG["image.yml"]
   REL --> GHREL["GitHub Release<br/>notes from CHANGELOG.md"]
   IMG --> GHCR["ghcr.io/orlandomotapires/ket-lab<br/>amd64 + arm64"]
-  BOT["Dependabot<br/>monthly, Actions only"] --> PR
+  BOT["Dependabot<br/>monthly, Actions only"] --> PR["Pull request"]
 ```
 
-Changes that touch only documentation skip `ci.yml` and `pages.yml`: `README.md`, `CHANGELOG.md`, `LICENSE`, `docs/**`, `.claude/**` and `.github/assets/**`. A new push to a pull request cancels the CI run still going on the older commit.
+Changes that touch only documentation skip `ci.yml` and `pages.yml`: `README.md`, `CHANGELOG.md`, `LICENSE`, `docs/**`, `.claude/**` and `.github/assets/**`. A new push to `main` cancels the CI run still going on the older commit.
 
-## `ci.yml`: the checks on every pull request and on main
+Branches and pull requests get no automatic CI run. The full set took too long to wait for on every commit, so CI runs once a change is pushed or merged into `main`. Before merging, run the tests on your machine (see [[Development]]). To run CI on a branch anyway, open the CI workflow in the Actions tab and use "Run workflow".
+
+## `ci.yml`: the checks on `main`
 
 ```mermaid
 flowchart LR
-  PR(["Pull request<br/>or push to main"])
+  PR(["Push or merge<br/>to main"])
   PR --> ENG["Engine<br/>Linux, Windows, macOS"]
   PR --> APP["Interface"]
   PR --> E2E["End to end<br/>(Playwright)"]
   PR --> DOCK["Docker images build<br/>amd64, arm64"]
-  MAIN(["Push to main"]) --> WB["Engine in Pyodide<br/>(build)"]
+  PR --> WB["Engine in Pyodide<br/>(build)"]
   WB --> WS["Engine in Pyodide<br/>(test suite)"]
   WB --> WBR["Engine in Pyodide<br/>(browser mode)"]
 ```
@@ -37,11 +39,9 @@ flowchart LR
 | **Interface** | Ubuntu | `tsc` type check, the Vitest unit tests and a production build |
 | **End to end** | Ubuntu 24.04 | Starts a real engine and Vite and drives Chromium through the lessons with Playwright: flows, layout at several widths, shortcuts, notes, charts, glossary, review, accessibility (axe) and engine limits. Then the same against a hosted-mode engine (`--public --workers 2`) |
 | **Docker images build** | `ubuntu-latest` and the native ARM runner `ubuntu-24.04-arm` | Builds `deploy/Dockerfile.local` on both architectures, starts it and waits until it serves the interface. On amd64 it also builds the two hosted-mode images |
-| **Engine in Pyodide (build)** | Ubuntu, only on a push to `main` | Compiles Qiskit for WebAssembly with `build-wasm/build.sh` (cached, see below) and stages the browser engine with `stage.py`. Uploads both as artifacts |
-| **Engine in Pyodide (test suite)** | Ubuntu, after the build (push to `main` only) | The whole engine test suite inside Pyodide, in Node (`run-engine-tests.mjs`). Seven server-only files are skipped |
-| **Engine in Pyodide (browser mode)** | Ubuntu 24.04, after the build (push to `main` only) | The protocol and every reference solution through `BrowserEngine`; every solution timed against its time limit (none may use more than half); then the app built for the browser, tested in Chromium, Firefox, WebKit (Safari's engine) and on emulated Pixel 7 and iPhone 14 screens |
-
-The three Pyodide jobs are the slowest part of CI, so pull requests skip them and they run once a change reaches `main`. To check the browser build before merging, run `npm --prefix app run e2e:browser` locally.
+| **Engine in Pyodide (build)** | Ubuntu | Compiles Qiskit for WebAssembly with `build-wasm/build.sh` (cached, see below) and stages the browser engine with `stage.py`. Uploads both as artifacts |
+| **Engine in Pyodide (test suite)** | Ubuntu, after the build | The whole engine test suite inside Pyodide, in Node (`run-engine-tests.mjs`). Seven server-only files are skipped |
+| **Engine in Pyodide (browser mode)** | Ubuntu 24.04, after the build | The protocol and every reference solution through `BrowserEngine`; every solution timed against its time limit (none may use more than half); then the app built for the browser, tested in Chromium, Firefox, WebKit (Safari's engine) and on emulated Pixel 7 and iPhone 14 screens |
 
 The two Playwright jobs are pinned to Ubuntu 24.04 because `playwright install --with-deps` cannot install its fonts on the Ubuntu 26.04 runners yet.
 
@@ -80,17 +80,17 @@ To release version X.Y.Z:
 
 1. On a branch, rename `## Unreleased` to `## X.Y.Z` in `CHANGELOG.md`.
 2. Set the version in `package.json`, `app/package.json`, `engine/pyproject.toml` and `engine/ket_lab_engine/__init__.py`, then update both lockfiles with `npm install --package-lock-only` (at the root and in `app/`).
-3. Open the pull request, wait for CI, merge.
-4. On `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `release.yml` and `image.yml`.
+3. Run the tests locally, open the pull request and merge.
+4. Wait for CI on `main` to pass, then tag it: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `release.yml` and `image.yml`.
 5. Once the image is published, update the pinned Docker commands on [[Running locally]]. The README's one-command start (`scripts/run-docker.sh`) takes the latest release by itself.
 
 The site does not wait for a tag: it follows `main`.
 
 ## Dependabot
 
-`.github/dependabot.yml` updates only the GitHub Actions used by the workflows, once a month, in one pull request. Such a pull request goes through the same CI as any other; the actions in `image.yml` and `release.yml` only run at the next tag, so check that release's workflows.
+`.github/dependabot.yml` updates only the GitHub Actions used by the workflows, once a month, in one pull request. Like any pull request it gets no CI run of its own: the new actions are first exercised when it is merged into `main`, so look at that CI run, and the actions in `image.yml` and `release.yml` only run at the next tag, so check that release's workflows too.
 
-npm and pip updates are not automated. The engine pins Qiskit and PennyLane on purpose (the lessons depend on their APIs) and those packages pin others exactly, while the interface's major versions (React, TypeScript, Vite) need a planned migration; automatic pull requests for them almost never passed. Those upgrades are done by hand, on a branch, with the full CI. Dependabot's security alerts are a repository setting and keep working.
+npm and pip updates are not automated. The engine pins Qiskit and PennyLane on purpose (the lessons depend on their APIs) and those packages pin others exactly, while the interface's major versions (React, TypeScript, Vite) need a planned migration; automatic pull requests for them almost never passed. Those upgrades are done by hand, on a branch, with the tests run locally and the full CI run by hand ("Run workflow") before merging. Dependabot's security alerts are a repository setting and keep working.
 
 ## Other tests worth knowing
 

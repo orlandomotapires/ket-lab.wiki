@@ -11,4 +11,4 @@ The browser build has its own end-to-end suite, run in Chromium, Firefox, WebKit
 
 Every lesson reference points to a page someone checked; the list is in [docs/verified-references.md](https://github.com/orlandomotapires/ket-lab/blob/main/docs/verified-references.md). Notable changes go in [CHANGELOG.md](https://github.com/orlandomotapires/ket-lab/blob/main/CHANGELOG.md).
 
-What CI runs on every pull request, and how a release is made, is on [[CI and releases]].
+CI runs only on `main` (a push or a merge), not on branches, so run the tests above before you merge. What it checks, and how a release is made, is on [[CI and releases]].
