@@ -17,7 +17,7 @@ flowchart LR
 
 Changes that touch only documentation skip `ci.yml` and `pages.yml`: `README.md`, `CHANGELOG.md`, `LICENSE`, `docs/**`, `.claude/**` and `.github/assets/**`. A new push to a pull request cancels the CI run still going on the older commit.
 
-## `ci.yml`: the checks on every pull request
+## `ci.yml`: the checks on every pull request and on main
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
   PR --> APP["Interface"]
   PR --> E2E["End to end<br/>(Playwright)"]
   PR --> DOCK["Docker images build<br/>amd64, arm64"]
-  PR --> WB["Engine in Pyodide<br/>(build)"]
+  MAIN(["Push to main"]) --> WB["Engine in Pyodide<br/>(build)"]
   WB --> WS["Engine in Pyodide<br/>(test suite)"]
   WB --> WBR["Engine in Pyodide<br/>(browser mode)"]
 ```
@@ -37,9 +37,11 @@ flowchart LR
 | **Interface** | Ubuntu | `tsc` type check, the Vitest unit tests and a production build |
 | **End to end** | Ubuntu 24.04 | Starts a real engine and Vite and drives Chromium through the lessons with Playwright: flows, layout at several widths, shortcuts, notes, charts, glossary, review, accessibility (axe) and engine limits. Then the same against a hosted-mode engine (`--public --workers 2`) |
 | **Docker images build** | `ubuntu-latest` and the native ARM runner `ubuntu-24.04-arm` | Builds `deploy/Dockerfile.local` on both architectures, starts it and waits until it serves the interface. On amd64 it also builds the two hosted-mode images |
-| **Engine in Pyodide (build)** | Ubuntu | Compiles Qiskit for WebAssembly with `build-wasm/build.sh` (cached, see below) and stages the browser engine with `stage.py`. Uploads both as artifacts |
-| **Engine in Pyodide (test suite)** | Ubuntu, after the build | The whole engine test suite inside Pyodide, in Node (`run-engine-tests.mjs`). Seven server-only files are skipped |
-| **Engine in Pyodide (browser mode)** | Ubuntu 24.04, after the build | The protocol and every reference solution through `BrowserEngine`; every solution timed against its time limit (none may use more than half); then the app built for the browser, tested in Chromium, Firefox, WebKit (Safari's engine) and on emulated Pixel 7 and iPhone 14 screens |
+| **Engine in Pyodide (build)** | Ubuntu, only on a push to `main` | Compiles Qiskit for WebAssembly with `build-wasm/build.sh` (cached, see below) and stages the browser engine with `stage.py`. Uploads both as artifacts |
+| **Engine in Pyodide (test suite)** | Ubuntu, after the build (push to `main` only) | The whole engine test suite inside Pyodide, in Node (`run-engine-tests.mjs`). Seven server-only files are skipped |
+| **Engine in Pyodide (browser mode)** | Ubuntu 24.04, after the build (push to `main` only) | The protocol and every reference solution through `BrowserEngine`; every solution timed against its time limit (none may use more than half); then the app built for the browser, tested in Chromium, Firefox, WebKit (Safari's engine) and on emulated Pixel 7 and iPhone 14 screens |
+
+The three Pyodide jobs are the slowest part of CI, so pull requests skip them and they run once a change reaches `main`. To check the browser build before merging, run `npm --prefix app run e2e:browser` locally.
 
 The two Playwright jobs are pinned to Ubuntu 24.04 because `playwright install --with-deps` cannot install its fonts on the Ubuntu 26.04 runners yet.
 

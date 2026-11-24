@@ -80,7 +80,7 @@ The hosted mode is complete up to deploy, but it is not ready for the open inter
 
 ### Screens and state
 
-There is no router. The store has a `view` field (`hub`, `lab`, `references`, `review`, `notes`, `glossary`) and `App.tsx` renders the matching screen. The free lab is the `lab` view with no lesson. The tracks page loads with the first download; everything else is split into chunks loaded on demand (`React.lazy`): the lab with Monaco and KaTeX (the largest, about 3.8 MB before compression), the 3D scenes, the review, notes, glossary and references pages, the About dialog and, only in browser mode, the Pyodide host.
+There is no router. The store has a `view` field (`hub`, `lab`, `references`, `review`, `notes`, `glossary`) and `App.tsx` renders the matching screen. The free lab is the `lab` view with no lesson. The one thing the address remembers is the open lesson: `App.tsx` writes `#lesson=<id>` (or `#free-lab`) with `history.replaceState`, and on load it opens that lesson as soon as the engine is ready (`app/src/lib/route.ts`). So a reload keeps you in the lesson, without filling the browser history. The tracks page loads with the first download; everything else is split into chunks loaded on demand (`React.lazy`): the lab with Monaco and KaTeX (the largest, about 3.8 MB before compression), the 3D scenes, the review, notes, glossary and references pages, the About dialog and, only in browser mode, the Pyodide host.
 
 The state is one Zustand store (`app/src/state/store.ts`) built from slices:
 
@@ -98,7 +98,9 @@ The theme (`app/src/theme/theme.ts`) and the first-lesson tour (`components/Tour
 
 ### The lab screen
 
-The lab has three panes: theory (with the mission card pinned at the top, hints, the solution and the references), code (Monaco, then the circuit diagram, the step timeline and the composer) and state (the visualizer). On narrow screens they become tabs.
+The lab is a grid with named areas (`app/src/styles/lab.css`). The mission bar (`MissionBar.tsx`) runs across the top, with "Before you start" (the lesson's first course and first paper from its references) and "Predict before you run". Below it sit two columns of the same height: the work panel on the left, where Code and Circuit are two views that can be shown alone or split (Monaco; the circuit diagram, the step timeline and the composer), and the visualizer on the right. `Splitter.tsx` is the drag handle between the columns and between code and circuit; the sizes and the chosen views are kept in localStorage. On narrow screens the mission stays on top and Code and State become tabs.
+
+The theory panel (`TheoryPanel.tsx`: the theory text, hints, the solution offer, the recap and further reading) is not rendered in this layout, which is on trial. The code is kept so it can come back.
 
 Two behaviors explain most of what the lab does:
 
@@ -108,6 +110,8 @@ Two behaviors explain most of what the lab does:
 Lessons that train a model (`live: false` in the manifest, or code that calls `report(...)` in the free lab) do not run as you type. They run from a button and stream progress events while they train.
 
 The visualizer has Bloch spheres (up to 9 qubits) and the Q-sphere (up to 5) in 3D, amplitudes, phases, entanglement and purity, histograms of shots, and the training views: convergence, cost landscape, decision boundary, dissociation curve, threshold plot and generic line charts that a lesson can draw from its `analysis.py`.
+
+The readouts under the scene follow the view: the Q-sphere shows entanglement and amplitudes, the Bloch spheres show the Bloch vectors, and the other views show everything. Each Bloch arrow carries its state at the tip, α|0⟩ + β|1⟩ with α = cos(θ/2) and β = e<sup>iφ</sup> sin(θ/2) (`blochTerms` in `app/src/lib/quantum.ts`), or "mixed" when the vector is shorter than the radius. The label sits beside the tip, moves above it when the arrow points sideways, and slides back inside the canvas near an edge.
 
 ### Choosing the engine at build time
 
