@@ -22,7 +22,7 @@ Changes that touch only documentation skip `ci.yml` and `pages.yml`: `README.md`
 
 ## Branches
 
-Work happens on short branches that merge into `developer` through a pull request. `developer` is the permanent branch where changes meet and get tested together; when it is in a good state, a pull request from `developer` merges it into `main`, and `main` is what the site and the releases are built from.
+Work happens on short branches that merge into `developer` through a pull request. `developer` is the permanent branch where changes meet and get tested together, and the repository's default branch, so new pull requests target it; when it is in a good state, a pull request from `developer` merges it into `main`, and `main` is what the site and the releases are built from.
 
 Work branches and pull requests get no automatic CI run. The full set took too long to wait for on every commit, so CI runs once a change is pushed or merged into `developer`, and again when it reaches `main`. Before merging, run the tests on your machine (see [[Development]]). To run CI on a branch anyway, open the CI workflow in the Actions tab and use "Run workflow".
 
