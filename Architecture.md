@@ -98,7 +98,7 @@ The theme (`app/src/theme/theme.ts`) and the first-lesson tour (`components/Tour
 
 ### The lab screen
 
-The lab is a grid with named areas (`app/src/styles/lab.css`). The mission bar (`MissionBar.tsx`) runs across the top, with "Before you start" (the lesson's first course and first paper from its references) and "Predict before you run". Below it sit two columns of the same height: the work panel on the left, where Code and Circuit are two views that can be shown alone or split (Monaco; the circuit diagram, the step timeline and the composer), and the visualizer on the right. `Splitter.tsx` is the drag handle between the columns and between code and circuit; the sizes and the chosen views are kept in localStorage. On narrow screens the mission stays on top and Code and State become tabs.
+The lab is a grid with named areas (`app/src/styles/lab.css`). The mission bar (`MissionBar.tsx`) runs across the top, with "Before you start" (the lesson's first course and first paper from its references) and "Predict before you run". Each opens as a popover just under the bar, one at a time, so the columns below never move. Below it sit two columns of the same height: the work panel on the left, where Code and Circuit are two views that can be shown alone or split (Monaco; the circuit diagram, the step timeline and the composer), and the visualizer on the right. `Splitter.tsx` is the drag handle between the columns and between code and circuit; the sizes and the chosen views are kept in localStorage. On narrow screens the mission stays on top and Code and State become tabs.
 
 The theory panel (`TheoryPanel.tsx`: the theory text, hints, the solution offer, the recap and further reading) is not rendered in this layout, which is on trial. The code is kept so it can come back.
 
@@ -111,7 +111,7 @@ Lessons that train a model (`live: false` in the manifest, or code that calls `r
 
 The visualizer has Bloch spheres (up to 9 qubits) and the Q-sphere (up to 5) in 3D, amplitudes, phases, entanglement and purity, histograms of shots, and the training views: convergence, cost landscape, decision boundary, dissociation curve, threshold plot and generic line charts that a lesson can draw from its `analysis.py`.
 
-The readouts under the scene follow the view: the Q-sphere shows entanglement and amplitudes, the Bloch spheres show the Bloch vectors, and the other views show everything. Each Bloch arrow carries its state at the tip, α|0⟩ + β|1⟩ with α = cos(θ/2) and β = e<sup>iφ</sup> sin(θ/2) (`blochTerms` in `app/src/lib/quantum.ts`), or "mixed" when the vector is shorter than the radius. The label sits beside the tip, moves above it when the arrow points sideways, and slides back inside the canvas near an edge.
+The readouts under the scene follow the view: the Q-sphere shows entanglement and amplitudes, the Bloch spheres show the Bloch vectors, and the other views show everything. Each Bloch arrow carries its state at the tip, α|0⟩ + β|1⟩ with α = cos(θ/2) and β = e<sup>iφ</sup> sin(θ/2) (`blochTerms` in `app/src/lib/quantum.ts`), or "mixed" when the vector is shorter than the radius. The label sits beside the tip, moves above it when the arrow points sideways, and slides back inside the canvas near an edge. The mouse wheel or a pinch zooms the 3D scenes, and a double-click resets them.
 
 ### Choosing the engine at build time
 

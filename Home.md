@@ -15,9 +15,9 @@ It is built for one person studying on their own. There are no accounts, teacher
 
 The mission runs across the top of the lesson, for example "prepare the Bell state |Φ⁺⟩ on qubits 0 and 1". Under it, your code is on the left and the quantum state on the right, at the same height, with a handle between them if you want one side wider. The circuit shares the code's panel: show the code, the circuit, or both.
 
-Next to the mission there are two buttons. **Before you start** opens a course page and a paper from the lesson's references, the ones worth reading before you write anything. **Predict before you run** asks what the circuit will do; get it right and the button turns green.
+Next to the mission there are two buttons, and each one opens a small panel just under the mission bar, so the rest of the screen stays put. **Before you start** opens a course page and a paper from the lesson's references, the ones worth reading before you write anything. **Predict before you run** asks what the circuit will do; get it right and the button turns green.
 
-Then you write code and press Check. The check compares physics, not text, so any circuit that reaches the right state passes. Many lessons also have an optional, harder challenge. You can move to the previous or next lesson from the top bar, and a reload keeps you where you were.
+Then you write code and press Check. The check compares physics, not text, so any circuit that reaches the right state passes. Many lessons also have an optional, harder challenge. You can move to the previous or next lesson from the top bar, and a reload keeps you where you were. The (i) beside the lesson name lists the lesson's key terms, each one linked to its glossary entry.
 
 I'm trying this layout out. The longer theory text and the hints are hidden in it for now; they are still in the lessons and will come back in some form.
 

@@ -7,7 +7,7 @@ The quickest way needs no install: [Ket Lab in the browser](https://orlandomotap
   <img src="https://raw.githubusercontent.com/wiki/orlandomotapires/ket-lab/images/startup-light.gif" alt="The site on a first visit: a bar at the top goes through the five start-up steps, from Python to Qiskit and PennyLane, and then the tracks appear.">
 </picture>
 
-<sub>A first visit, recorded in real time. The page downloads about 33 MB (Python, Qiskit and PennyLane) and was ready after about 8 seconds on a fast connection.</sub>
+<sub>A first visit, recorded in real time from a local build with the connection held to 50 Mbit/s. The page downloads about 33 MB (Python, Qiskit and PennyLane) and was ready after about 14 seconds.</sub>
 
 ## On your machine
 
