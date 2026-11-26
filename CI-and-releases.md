@@ -1,13 +1,11 @@
 # CI and releases
 
-Four workflows in `.github/workflows/` do everything that happens on GitHub: they test what lands on `developer` and `main`, deploy the site, publish the Docker image and create releases. Dependabot keeps the GitHub Actions up to date. How the code itself is organized is on [[Architecture]].
+Four workflows in `.github/workflows/` do everything that happens on GitHub: they test what lands on `main`, deploy the site, publish the Docker image and create releases. Dependabot keeps the GitHub Actions up to date. How the code itself is organized is on [[Architecture]].
 
 ```mermaid
 flowchart LR
-  BR["Work branch"] -->|pull request| DEV["developer"]
-  DEV -->|pull request| MAIN["main"]
-  DEV --> CI["ci.yml<br/>all the checks"]
-  MAIN --> CI
+  BR["Work branch"] -->|pull request| MAIN["main"]
+  MAIN --> CI["ci.yml<br/>all the checks"]
   HAND["Run workflow<br/>(by hand, any branch)"] --> CI
   MAIN --> PAGES["pages.yml"]
   PAGES --> SITE["GitHub Pages<br/>orlandomotapires.github.io/ket-lab"]
@@ -15,22 +13,22 @@ flowchart LR
   TAG --> IMG["image.yml"]
   REL --> GHREL["GitHub Release<br/>notes from CHANGELOG.md"]
   IMG --> GHCR["ghcr.io/orlandomotapires/ket-lab<br/>amd64 + arm64"]
-  BOT["Dependabot<br/>monthly, Actions only"] -->|pull request| DEV
+  BOT["Dependabot<br/>monthly, Actions only"] -->|pull request| MAIN
 ```
 
-Changes that touch only documentation skip `ci.yml` and `pages.yml`: `README.md`, `CHANGELOG.md`, `LICENSE`, `docs/**`, `.claude/**` and `.github/assets/**`. A new push to `developer` or `main` cancels the CI run still going on the older commit of that branch.
+Changes that touch only documentation skip `ci.yml` and `pages.yml`: `README.md`, `CHANGELOG.md`, `LICENSE`, `docs/**`, `.claude/**` and `.github/assets/**`. A new push to `main` cancels the CI run still going on the older commit.
 
 ## Branches
 
-Work happens on short branches that merge into `developer` through a pull request. `developer` is the permanent branch where changes meet and get tested together, and the repository's default branch, so new pull requests target it; when it is in a good state, a pull request from `developer` merges it into `main`, and `main` is what the site and the releases are built from.
+Work happens on short branches that merge into `main` through a pull request. `main` is the only permanent branch and the repository's default, so new pull requests target it, and it is what the site and the releases are built from.
 
-Work branches and pull requests get no automatic CI run. The full set took too long to wait for on every commit, so CI runs once a change is pushed or merged into `developer`, and again when it reaches `main`. Before merging, run the tests on your machine (see [[Development]]). To run CI on a branch anyway, open the CI workflow in the Actions tab and use "Run workflow".
+Work branches and pull requests get no automatic CI run. The full set took too long to wait for on every commit, so CI runs once a change is pushed or merged into `main`. Before merging, run the tests on your machine (see [[Development]]). To run CI on a branch anyway, open the CI workflow in the Actions tab and use "Run workflow".
 
-## `ci.yml`: the checks on `developer` and `main`
+## `ci.yml`: the checks on `main`
 
 ```mermaid
 flowchart LR
-  PR(["Push or merge into<br/>developer or main"])
+  PR(["Push or merge into<br/>main"])
   PR --> ENG["Engine<br/>Linux, Windows, macOS"]
   PR --> APP["Interface"]
   PR --> E2E["End to end<br/>(Playwright)"]
@@ -85,17 +83,16 @@ On every `v*` tag, this workflow takes the `## X.Y.Z` section of `CHANGELOG.md` 
 
 To release version X.Y.Z:
 
-1. On a branch from `developer`, rename `## Unreleased` to `## X.Y.Z` in `CHANGELOG.md`.
+1. On a branch from `main`, rename `## Unreleased` to `## X.Y.Z` in `CHANGELOG.md`.
 2. Set the version in `package.json`, `app/package.json`, `engine/pyproject.toml` and `engine/ket_lab_engine/__init__.py`, then update both lockfiles with `npm install --package-lock-only` (at the root and in `app/`).
-3. Run the tests locally, open the pull request into `developer` and merge it. Wait for CI on `developer`.
-4. Open a pull request from `developer` into `main` and merge it. Wait for CI on `main` to pass, then tag it: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `release.yml` and `image.yml`.
-5. Once the image is published, update the pinned Docker commands on [[Running locally]]. The README's one-command start (`scripts/run-docker.sh`) takes the latest release by itself.
+3. Run the tests locally, open the pull request into `main` and merge it. Wait for CI on `main` to pass, then tag it: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `release.yml` and `image.yml`.
+4. Once the image is published, update the pinned Docker commands on [[Running locally]]. The README's one-command start (`scripts/run-docker.sh`) takes the latest release by itself.
 
 The site does not wait for a tag: it follows `main`.
 
 ## Dependabot
 
-`.github/dependabot.yml` updates only the GitHub Actions used by the workflows, once a month, in one pull request into `developer`. Like any pull request it gets no CI run of its own: the new actions are first exercised when it is merged into `developer`, so look at that CI run, and the actions in `image.yml` and `release.yml` only run at the next tag, so check that release's workflows too.
+`.github/dependabot.yml` updates only the GitHub Actions used by the workflows, once a month, in one pull request into `main`. Like any pull request it gets no CI run of its own: the new actions are first exercised when it is merged into `main`, so look at that CI run, and the actions in `image.yml` and `release.yml` only run at the next tag, so check that release's workflows too.
 
 npm and pip updates are not automated. The engine pins Qiskit and PennyLane on purpose (the lessons depend on their APIs) and those packages pin others exactly, while the interface's major versions (React, TypeScript, Vite) need a planned migration; automatic pull requests for them almost never passed. Those upgrades are done by hand, on a branch, with the tests run locally and the full CI run by hand ("Run workflow") before merging. Dependabot's security alerts are a repository setting and keep working.
 
